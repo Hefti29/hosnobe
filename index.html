@@ -293,6 +293,11 @@ details.rules[open] summary::after{content:"–"}
 .a.pass{background:linear-gradient(180deg,#8796a3,#4f5d69)}
 .a.knock{background:linear-gradient(180deg,#ffd86e,var(--gold-dark));color:var(--gold-ink)}
 .a.keep{background:linear-gradient(180deg,#3ddc84,#1c8f51)}
+.a.call{background:linear-gradient(180deg,#c0874f,#7a4a22)}
+/* vier Knöpfe nebeneinander (mit Schieben): etwas kleiner, damit nichts abgeschnitten wird */
+.acts.n4 .a{font-size:13.5px;padding:0 3px}
+.acts.n4 .a .e{font-size:17px}
+.acts.n4 .a small{font-size:9.5px}
 .a:disabled{filter:grayscale(.85) brightness(.65);opacity:.5;box-shadow:none}
 .a:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.38)}
 
@@ -393,7 +398,7 @@ details.rules[open] summary::after{content:"–"}
 .stat3 span{font-size:12px;color:var(--muted);line-height:1.25;display:block}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}}
-@media (max-height:660px){.a{height:50px;font-size:14px}.a .e{font-size:16px}.hint{min-height:34px;font-size:13.5px;padding-bottom:6px}.hud{padding-top:calc(env(safe-area-inset-top) + 6px)}.who-name{font-size:21px}}
+@media (max-height:660px){.a{height:50px;font-size:14px}.a .e{font-size:16px}.acts.n4 .a.call small{display:none}.hint{min-height:34px;font-size:13.5px;padding-bottom:6px}.hud{padding-top:calc(env(safe-area-inset-top) + 6px)}.who-name{font-size:21px}}
 </style>
 </head>
 <body>
@@ -590,10 +595,11 @@ details.rules[open] summary::after{content:"–"}
 
   <h4>Sonderblätter</h4>
   <ul class="rules-out">
-    <li class="ok"><b>👖 Hosn – 31</b>Sau und zwei Zehnerkarten derselben Farbe: König, Ober, Unter – und je nach Einstellung auch der Zehner. Wer sie hat, sagt „Hosn obe!“. Die Runde ist sofort aus, auch gleich nach dem Austeilen.</li>
-    <li class="bad"><b>🔥 Feuer – drei Sau</b>Die Runde ist sofort aus, und <b>alle anderen</b> verlieren einen Kronkorken.</li>
+    <li class="ok"><b>👖 Hosn – 31</b>Sau und zwei Zehnerkarten derselben Farbe: König, Ober, Unter – und je nach Einstellung auch der Zehner. Wer sie hat, drückt <b>„👖 Hosn obe!“</b> – jederzeit, auch gleich nach dem Austeilen oder wenn grad wer anderer dran ist. Die Runde ist sofort aus.</li>
+    <li class="bad"><b>🔥 Feuer – drei Sau</b>Auch mit <b>„👖 Hosn obe!“</b> ansagen. Die Runde ist sofort aus, und <b>alle anderen</b> verlieren einen Kronkorken.</li>
     <li class="eq"><b>🎲 Drei Gleiche – 30½</b>Drei Karten mit demselben Bild, zum Beispiel drei Ober.</li>
   </ul>
+  <p class="rules-note"><b>Selber erkennen:</b> Das Spiel verrät dir nicht, ob du a Hosn oder a Feuer hast – das musst du selber sehen. Rufst du „Hosn obe!“ und es stimmt nicht, ist die Runde aus und nur <b>du</b> verlierst einen Kronkorken. Sagst du nix, zählen deine Karten beim Aufdecken nur als gutes Blatt.</p>
 
   <h4>Gut zu wissen</h4>
   <ul class="rules-list">
@@ -610,12 +616,12 @@ details.rules[open] summary::after{content:"–"}
     <li>Schieben: nein (normal) oder einmal pro Runde</li>
     <li>Klopfen in der ersten Runde: nein (normal) oder ja</li>
     <li>Verdeckte Karte in der Mitte: ja oder nein</li>
-    <li>Zehner zählt zur Hosn: ja oder nein. Wenn nein, sind Sau + Zehner + König zwar 31 Punkte, aber keine Hosn – die Runde geht dann weiter.</li>
+    <li>Zehner zählt zur Hosn: ja oder nein. Wenn nein, sind Sau + Zehner + König zwar 31 Punkte, aber keine Hosn – wer damit „Hosn obe!“ ruft, verliert einen Kronkorken.</li>
   </ul>
 
   <h4>Mitspielen</h4>
   <ul class="rules-list">
-    <li><b>🍻 Rundum geben:</b> Ein Handy geht reihum. Vor jedem Zug kommt „Gib das Handy an …“ – die anderen schauen weg. Auch mit 🤖 Bots: „Gemütlich“ spielt nach Gefühl, „Gfinkelt“ rechnet genau.</li>
+    <li><b>🍻 Rundum geben:</b> Ein Handy geht reihum. Vor jedem Zug kommt „Gib das Handy an …“ – die anderen schauen weg. Deine Hosn sagst du an, wenn du das Handy hast. Auch mit 🤖 Bots: „Gemütlich“ spielt nach Gefühl (und übersieht auch mal a Hosn), „Gfinkelt“ rechnet genau.</li>
     <li><b>👥 Bis zu 16 Spieler</b> – ab 10 wird automatisch mit 2 Decks gespielt.</li>
     <li><b>📡 Online:</b> Einer tippt auf „Spiel erstellen“, die anderen treten per Code, Link oder QR-Code bei. Wer mitten im Spiel dazukommt, steigt in der nächsten Runde ein – mit so vielen Kronkorken wie der Schlechteste am Tisch.</li>
     <li><b>📴 Weg vom Handy:</b> Ist jemand offline, spielt nach ein paar Sekunden ein Bot für ihn – bis er wieder da ist.</li>
@@ -654,7 +660,8 @@ const MQTT_URL = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const QR_URL = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
 // ackShow/ackBot/ackLast: so lange bleibt die Abrechnung nach jeder Runde offen (Mensch / Bot gibt als Nächstes / Spielende)
-const T = {deal: 1500, dealer: 1500, think: 1300, ackShow: 25000, ackBot: 15000, ackLast: 25000, showDelay: 900};
+// call: so schnell (plus ein bisschen Zufall) ruft ein Bot „Hosn obe!“, wenn er seine Hosn bemerkt
+const T = {deal: 1500, dealer: 1500, think: 1300, call: 900, ackShow: 25000, ackBot: 15000, ackLast: 25000, showDelay: 900};
 
 function loadJSON(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
 function saveJSON(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -1144,6 +1151,17 @@ function infoText(i){
   if (i.kind === 'drei') return '🎲 Drei Gleiche';
   return i.suit >= 0 ? SUIT_NAMES[i.suit] : '';
 }
+// Was man während der Runde über die eigenen Karten angezeigt bekommt: Punkte und Farbe. Ob's a Hosn
+// oder a Feuer ist, verrät das Spiel nicht – das muss man selber erkennen und ansagen.
+function shownInfo(h, ten){
+  const i = handInfo(h, ten);
+  if (i.kind === 'feuer') return {pts: 30.5, rank: 30.5, kind: 'drei', suit: -1}; // drei Sau sind auch drei Gleiche
+  if (i.kind === 'hosn' || i.kind === 'x31') return {...i, rank: 31, kind: 'farbe'};
+  return i;
+}
+const isSpecial = i => i.kind === 'hosn' || i.kind === 'feuer';
+// beim Aufdecken: a Hosn oder a Feuer in der Hand – aber nicht selber angesagt
+const missedCall = (R, r) => isSpecial(r.info) && !(r.i === R.by && R.trigger === r.info.kind);
 
 const inGame = p => !!p && !p.watch && !p.out;
 const isAuto = p => !!(p && p.bot);                              // Bot spielt selbst
@@ -1233,8 +1251,8 @@ function botTurn(s, i){
   if (M.length === 3) opts.push({a: {type: 'all'}, v: val(M), inf: handInfo(M, ten)});
   opts.sort((x, y) => y.v - x.v);
   const best = opts[0];
-  // Hosn oder Feuer in Reichweite: sofort zugreifen
-  if (best && (best.inf.kind === 'feuer' || best.inf.kind === 'hosn')) return best.a;
+  // Hosn oder Feuer in Reichweite: sofort zugreifen (ansagen muss der Bot sie danach selber, siehe Host.botCaller)
+  if (best && isSpecial(best.inf)) return best.a;
   const canPass = mayPass(s, s.players[i]), canKnock = mayKnock(s);
   // die schwächste Karte, die nicht zur besten Farbe gehört (für einen Blindtausch)
   const weakest = () => { let h = 0, lo = 99; H.forEach((c, k) => { const w = PTS[c.r] + (c.s === cur.suit ? 20 : 0); if (w < lo){ lo = w; h = k; } }); return h; };
@@ -1272,6 +1290,7 @@ class Host {
     this.s = state; this.hostId = hostId; this.onChange = onChange;
     this.timer = 0; this.timerKey = ''; this.stopped = false; this.version = 0;
     this.onLog = null; // Spielverlauf für den Chat (Text wird erst erzeugt, wenn jemand zuhört)
+    this.seen = new Map(); // hat ein Bot seine Hosn (sein Feuer) bemerkt? – einmal pro Blatt entschieden
   }
   start(){ this.emit(); }
   stop(){ this.stopped = true; clearTimeout(this.timer); }
@@ -1301,6 +1320,16 @@ class Host {
         if (s.phase !== 'turn' || !this.mayPlay(actor)) return;
         this.turn(a);
         return;
+      case 'call': { // „Hosn obe!“ – jeder sagt für sich selber an, jederzeit während der Runde, auch außer der Reihe
+        if (s.phase !== 'dealer' && s.phase !== 'turn') return;
+        const id = actor === '*' || actor === 'bot' ? a.id : actor;
+        const i = s.players.findIndex(x => x.id === id), p = s.players[i];
+        if (!inGame(p) || !p.hand || p.hand.length !== 3) return;
+        if (actor === 'bot' ? !isAuto(p) && !isAway(p) : isAuto(p)) return; // Bots nur über den Zeitgeber
+        if (Number.isInteger(a.hv) && a.hv !== p.hv) return;                // angesagt für Karten, die man nicht mehr hat
+        this.call(i);
+        return;
+      }
       case 'ack':
         if (s.phase !== 'show' || !this.mayAck(actor)) return;
         this.nextRound();
@@ -1327,18 +1356,15 @@ class Host {
     s.seq++;
     s.last = {seq: s.seq, type: d.act, player: s.dealer};
     this.log(() => keep ? `🃏 ${d.name} behält die Karten` : `🃏 ${d.name} legt die Karten in die Mitte und nimmt neue`);
-    if (this.checkSpecial()) return; // Hosn oder Feuer gleich nach dem Austeilen
     s.current = nextAlive(s, s.dealer);
     s.phase = 'turn';
     this.emit();
   }
-  checkSpecial(i){
-    const s = this.s, list = i == null ? aliveIdx(s) : [i];
-    const hits = list.map(j => ({i: j, kind: handInfo(s.players[j].hand, s.opts.ten).kind})).filter(x => x.kind === 'feuer' || x.kind === 'hosn');
-    if (!hits.length) return false;
-    const h = hits.find(x => x.kind === 'feuer') || hits[0];
-    this.showdown(h.kind, h.i);
-    return true;
+  // Angesagt wird selber – das Spiel schaut erst nach, wenn einer „Hosn obe!“ ruft. Es zählen die Karten:
+  // a Hosn oder a Feuer beendet die Runde, sonst war's falscher Alarm und nur der Rufer verliert einen Kronkorken.
+  call(i){
+    const s = this.s, kind = handInfo(s.players[i].hand, s.opts.ten).kind;
+    this.showdown(kind === 'feuer' || kind === 'hosn' ? kind : 'falsch', i);
   }
   turn(a){
     const s = this.s, i = s.current, p = s.players[i];
@@ -1378,7 +1404,6 @@ class Host {
     }
     p.act = a.type;
     s.turns++; s.seq++; L.seq = s.seq; s.last = L;
-    if (this.checkSpecial(i)) return;
     // alle haben hintereinander geschoben → 3 neue Karten in die Mitte
     if (!s.knock && s.passes >= aliveIdx(s).length){
       s.pile.push(...s.mid);
@@ -1391,12 +1416,13 @@ class Host {
     s.current = n;
     this.emit();
   }
-  // Aufdecken: wer am wenigsten hat, verliert einen Kronkorken (bei Feuer alle anderen)
+  // Aufdecken: wer am wenigsten hat, verliert einen Kronkorken (bei Feuer alle anderen, bei falschem Alarm der Rufer)
   showdown(trigger, by){
     const s = this.s, alive = aliveIdx(s);
     const rows = alive.map(i => ({i, hand: s.players[i].hand.slice(), info: handInfo(s.players[i].hand, s.opts.ten), fate: null}));
     let losers;
     if (trigger === 'feuer') losers = rows.filter(r => r.info.kind !== 'feuer').map(r => r.i);
+    else if (trigger === 'falsch') losers = [by];
     else {
       const min = Math.min(...rows.map(r => r.info.rank));
       losers = rows.filter(r => r.info.rank === min).map(r => r.i);
@@ -1418,7 +1444,9 @@ class Host {
     const P = s.players, who = P[by].name;
     if (trigger === 'hosn') this.log(() => `👖 Hosn obe! ${who} hat 31 in ${SUIT_NAMES[rows.find(r => r.i === by).info.suit]}`);
     if (trigger === 'feuer') this.log(() => `🔥 Feuer! ${who} hat drei Sau`);
+    if (trigger === 'falsch') this.log(() => `🤡 ${who} ruft „Hosn obe!“ – aber des is ka Hosn`);
     this.log(() => rows.map(r => `${P[r.i].name} ${fmtPts(r.info.pts)}`).join(' · '));
+    rows.forEach(r => { if (missedCall({trigger, by}, r)) this.log(() => `🙈 ${P[r.i].name} hat a ${r.info.kind === 'feuer' ? 'Feuer' : 'Hosn'} ghabt – und nix gsagt`); });
     if (!losers.length) this.log(() => '🤝 Alle gleich – keiner verliert was');
     rows.forEach(r => {
       const nm = P[r.i].name;
@@ -1456,10 +1484,27 @@ class Host {
     this.emit();
     return true;
   }
+  // Bots sagen ihre Hosn (ihr Feuer) selber an, auch außer der Reihe – „Gfinkelt“ immer, „Gemütlich“ übersieht auch mal eine
+  botCaller(){
+    const s = this.s;
+    for (const i of aliveIdx(s)){
+      const p = s.players[i];
+      if (!isAuto(p) || !isSpecial(handInfo(p.hand, s.opts.ten))) continue;
+      const k = `${p.id}:${p.hv}`;
+      if (!this.seen.has(k)) this.seen.set(k, s.botLevel === 'gfinkelt' || Math.random() < .8);
+      if (this.seen.get(k)) return i;
+    }
+    return -1;
+  }
   plan(){
     const s = this.s;
-    let key = '', fn = null, ms = 0;
+    let key = '', fn = null, ms = 0, c = -1;
     if (s.phase === 'deal'){ key = 'deal' + s.seq; ms = T.deal; fn = () => { s.phase = 'dealer'; this.emit(); }; }
+    else if ((s.phase === 'dealer' || s.phase === 'turn') && (c = this.botCaller()) >= 0){
+      const p = s.players[c];
+      key = `call:${p.id}:${p.hv}`; ms = T.call + rnd(900);
+      fn = () => this.act('bot', {type: 'call', id: p.id});
+    }
     else if (s.phase === 'dealer' || s.phase === 'turn'){
       const i = actorIdx(s), p = s.players[i];
       if (!inGame(p)){ // Sicherheitsnetz: wer nicht (mehr) mitspielt, wird übersprungen
@@ -1469,7 +1514,9 @@ class Host {
         const late = isAway(p) ? Math.max(0, AWAY_GRACE - (Date.now() - p.offAt)) : 0;
         key = `${s.phase}${s.seq}:${i}:${p.offAt}`;
         ms = late + (s.phase === 'dealer' ? T.dealer : T.think + rnd(800));
-        fn = () => this.act('bot', s.phase === 'dealer' ? {type: 'dealer', keep: botKeep(s, i)} : botTurn(s, i));
+        // wer offline ist: der Bot, der für ihn spielt, sagt eine Hosn (ein Feuer) an, sobald er dran ist
+        fn = () => this.act('bot', isAway(p) && isSpecial(handInfo(p.hand, s.opts.ten)) ? {type: 'call', id: p.id}
+          : s.phase === 'dealer' ? {type: 'dealer', keep: botKeep(s, i)} : botTurn(s, i));
       }
     } else if (s.phase === 'show'){
       key = 'ack' + s.seq; ms = ackDelay(s); fn = () => this.act('bot', {type: 'ack'});
@@ -2297,6 +2344,7 @@ function tickText(S){
     if (!R) return '';
     if (R.trigger === 'hosn') return `👖 <b>Hosn obe!</b>`;
     if (R.trigger === 'feuer') return '🔥 <b>Feuer!</b>';
+    if (R.trigger === 'falsch') return '🤡 <b>Falscher Alarm!</b>';
     return '✊ Aufdecken!';
   }
   const L = S.last;
@@ -2336,7 +2384,8 @@ function renderHand(S){
   let hand = p.hand;
   if (S.phase === 'show' && S.result){ const r = S.result.rows.find(x => x.i === v); if (r) hand = r.hand; }
   if (!hand || hand.length !== 3) return msg('Karten kommen …', who + caps);
-  const inf = handInfo(hand, S.opts.ten);
+  // während der Runde nur Punkte und Farbe – ob's a Hosn oder a Feuer ist, muss man selber erkennen
+  const inf = S.phase === 'show' ? handInfo(hand, S.opts.ten) : shownInfo(hand, S.opts.ten);
   head.innerHTML = who + caps + `<span class="me-pts">${fmtPts(inf.pts)} Punkte</span><span class="me-kind">${infoText(inf)}</span>`;
   const mine = canAct(S) && S.phase === 'turn';
   const key = `${S.id}:${v}`, prev = ui.prevHand && ui.prevHand.key === key ? ui.prevHand.ids : null;
@@ -2351,16 +2400,26 @@ function renderHand(S){
 }
 const ACT_BTNS = {
   keep: ['keep', '👍', 'Behalten'], away: ['away', '🔄', 'In die Mitte'],
-  all: ['all', '🔄', 'Alle 3 tauschen'], pass: ['pass', '👉', 'Schieben'], knock: ['knock', '✊', 'Klopfen']
+  all: ['all', '🔄', 'Alle 3 tauschen'], pass: ['pass', '👉', 'Schieben'], knock: ['knock', '✊', 'Klopfen'],
+  call: ['call', '👖', 'Hosn obe!']
 };
+// „Hosn obe!“ ruft man selber – jederzeit während der Runde (auch außer der Reihe), aber nur, wessen Karten gerade zu
+// sehen sind. Der Knopf ist immer gleich da, ob man a Hosn hat oder nicht – sonst würde er sie ja verraten.
+function callerIdx(S){
+  if (S.phase !== 'dealer' && S.phase !== 'turn') return -1;
+  const v = viewIdx(S), p = v >= 0 ? S.players[v] : null;
+  return p && inGame(p) && !isAuto(p) && p.hand && p.hand.length === 3 ? v : -1;
+}
 function renderControls(S){
   const a = actorIdx(S), p = a >= 0 ? S.players[a] : null, mine = canAct(S);
   const dealerTurn = S.phase === 'dealer' && mine;
-  const btns = dealerTurn ? ['keep', 'away'] : S.opts.pass ? ['all', 'pass', 'knock'] : ['all', 'knock'];
+  const btns = (dealerTurn ? ['keep', 'away'] : S.opts.pass ? ['all', 'pass', 'knock'] : ['all', 'knock']).concat('call');
   const acts = $('#acts');
   acts.style.setProperty('--n', btns.length);
+  acts.classList.toggle('n4', btns.length >= 4);
   const html = btns.map(k => {
     const [cls, e, label] = ACT_BTNS[k];
+    if (k === 'call') return `<button class="a ${cls}" data-act="${k}"${callerIdx(S) >= 0 ? '' : ' disabled'}><span class="e">${e}</span>${label}<small>oder Feuer</small></button>`;
     const ok = k === 'knock' ? mayKnock(S) : k === 'pass' ? mayPass(S, p) : true;
     const on = dealerTurn || (mine && S.phase === 'turn' && ok);
     const note = dealerTurn || S.phase !== 'turn' ? '' : k === 'pass' && p && p.passed ? 'schon geschoben' : k === 'knock' && !S.knock && !ok ? 'noch nicht' : '';
@@ -2430,9 +2489,29 @@ $('#acts').addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled || !app.S) return;
   const k = b.dataset.act;
+  if (k === 'call') return askCall();
   if (k === 'keep' || k === 'away') return pickDone({type: 'dealer', keep: k === 'keep'});
   pickDone({type: k});
 });
+// Vor dem Ansagen kurz nachfragen: ein falscher Alarm kostet einen Kronkorken
+async function askCall(){
+  const S = app.S, v = S ? callerIdx(S) : -1;
+  if (v < 0 || ui.menuOpen) return;
+  const p = S.players[v];
+  ui.menuOpen = true; // solange die Nachfrage offen ist, legt sich nichts anderes darüber (wie beim Menü)
+  const go = await showModal({tag: 'call', icon: '👖', title: 'Hosn obe?',
+    body: `<p>Deine Karten kommen offen auf den Tisch.</p><p class="small">Hast du a <b>Hosn</b> oder a <b>Feuer</b>, ist die Runde sofort aus. ` +
+      `Wenn nicht, ${p.caps ? 'verlierst du einen Kronkorken' : 'gehst du unter 🫧'}.</p>`,
+    buttons: [{label: '👖 Hosn obe!', value: true}, {label: 'Doch nicht', value: false, cls: 'btn-ghost'}]});
+  ui.menuOpen = false;
+  if (go){
+    // inzwischen neue Karten oder die Runde schon aus? Dann gilt das Ansagen nicht mehr
+    const N = app.S, q = N && N.id === S.id ? N.players.find(x => x.id === p.id) : null;
+    if (q && q.hv === p.hv && (N.phase === 'dealer' || N.phase === 'turn')) dispatch({type: 'call', id: p.id, hv: p.hv});
+    else toast('Zu spät – die Runde ist schon weiter', 'bad', 1800);
+  }
+  if (app.S && currentScreen === 'game') syncModal(app.S);
+}
 
 function effects(S, P){
   const a = actorIdx(S);
@@ -2482,11 +2561,13 @@ function openResultModal(S){
   let icon, title, lead;
   if (R.trigger === 'feuer'){ icon = '🔥'; title = 'Feuer!'; lead = `${who(by)} drei Sau – alle anderen verlieren einen Kronkorken!`; }
   else if (R.trigger === 'hosn'){ icon = '👖'; title = 'Hosn obe!'; lead = `${who(by)} a Hosn – 31!`; }
+  else if (R.trigger === 'falsch'){ icon = '🤡'; title = 'Falscher Alarm!'; lead = `${who(by)} „Hosn obe!“ gerufen – aber des is ka Hosn!`; }
   else { icon = '✊'; title = 'Aufdecken!'; lead = `${isMeP(by) ? 'Du hast' : esc(by.name) + ' hat'} geklopft.`; }
+  const big = R.trigger === 'hosn' || R.trigger === 'feuer';
   const rows = R.rows.map(r => {
     const p = Ps[r.i];
     const fate = r.fate === 'cap' ? `<span class="fate">−1 ${KK} noch ${p.caps}</span>` : r.fate === 'swim' ? `<span class="fate">${WINGS} schwimmt!</span>` : r.fate === 'drown' ? '<span class="fate">🫧 ertrunken</span>' : '';
-    const top = r.i === R.by && R.trigger !== 'knock';
+    const top = r.i === R.by && big;
     return `<li class="${r.fate ? 'lose' : top ? 'top' : ''}"><div class="cards3">${r.hand.map(c => cardHTML(c)).join('')}</div>` +
       `<div class="rname"><b>${isAuto(p) ? '🤖 ' : ''}${esc(p.name)}${isMeP(p) ? ' (du)' : ''}</b><small>${infoText(r.info) || '&nbsp;'}</small>${fate}</div><div class="pts">${fmtPts(r.info.pts)}</div></li>`;
   }).join('');
@@ -2498,6 +2579,12 @@ function openResultModal(S){
     if (r.fate === 'swim') lines.push(`${n} ${me ? 'hast' : 'hat'} keinen Kronkorken mehr und ${me ? 'schwimmst' : 'schwimmt'} 🛟`);
     if (r.fate === 'drown') lines.push(`${n} ${me ? 'bist' : 'ist'} ertrunken 🫧`);
   });
+  // Hosn oder Feuer in der Hand, aber nicht angesagt – selber schuld
+  R.rows.forEach(r => {
+    if (!missedCall(R, r)) return;
+    const me = isMeP(Ps[r.i]);
+    lines.push(`🙈 ${me ? 'Du hast' : esc(Ps[r.i].name) + ' hat'} a ${r.info.kind === 'feuer' ? 'Feuer' : 'Hosn'} ghabt – und nix gsagt!`);
+  });
   const alive = aliveIdx(S), over = alive.length <= 1;
   if (over && alive.length) lines.push(`🏆 ${isMeP(Ps[alive[0]]) ? 'Du gewinnst' : esc(Ps[alive[0]].name) + ' gewinnt'}!`);
   const blindTxt = S.blind && !S.blind.hidden ? `<p class="small">Die verdeckte Karte war ${esc(cardName(S.blind))}.</p>` : '';
@@ -2508,7 +2595,7 @@ function openResultModal(S){
   const body = `<p class="lead">${lead}</p><ul class="res">${rows}</ul>${lines.map(l => `<p>${l}</p>`).join('')}${blindTxt}` +
     `<div class="autobar" style="--dur:${ackDelay(S)}ms"><i></i></div><p class="wait">${over ? 'Gleich geht\'s zur Siegerehrung …' : `Gleich geht's weiter – ${isMeP(nd) ? 'du gibst' : esc(nd.name) + ' gibt'} …`}</p>`;
   if (iLost) buzz([140, 70, 140]);
-  else if (R.trigger !== 'knock' && isMeP(by) && !REDUCED) confetti(90);
+  else if (big && isMeP(by) && !REDUCED) confetti(90);
   else if (R.trigger !== 'knock') buzz(90);
   showModal({tag: 'result', wide: true, tone: iLost ? 'bad' : '', icon, title, body, buttons: mayAckClient(S) ? [{label, value: 'ack'}] : []}).then(v => {
     if (v === 'ack' && !dispatch({type: 'ack'})){ ui.modalSeq = null; if (app.S) syncModal(app.S); }
