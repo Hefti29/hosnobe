@@ -337,7 +337,8 @@ details.rules[open] summary::after{content:"–"}
 .chat-quick button{flex:none;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.1);font-size:13px;font-weight:700;white-space:nowrap}
 .chat-form{display:flex;gap:8px;flex:none}
 .chat-form .field{flex:1;min-width:0;height:44px}
-.chat-form .btn{width:auto;min-height:44px;padding:0 14px}
+.chat-form .btn{width:auto;min-height:44px;padding:0 14px;min-width:92px;font-variant-numeric:tabular-nums}
+.chat-quick button:disabled{opacity:.4}
 .chat-badge{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font:800 11px/18px var(--sans);text-align:center;padding:0 4px}
 .chat-open-btn{position:relative}
 .autobar{height:5px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;margin-top:14px}
@@ -572,7 +573,7 @@ details.rules[open] summary::after{content:"–"}
   <div class="chat-head"><b id="chat-title">💬 Chat</b><button class="chat-turn hidden" id="chat-turn">🎯 Du bist dran!</button><button class="icon-btn" id="chat-close" aria-label="Chat schließen">✕</button></div>
   <ul class="chat-list" id="chat-list"></ul>
   <div class="chat-quick" id="chat-quick"><button>Prost! 🍻</button><button>Hosn obe! 👖</button><button>Oida! 😂</button><button>Glück ghabt! 🍀</button><button>Schwimm, Fischerl! 🐟</button></div>
-  <form class="chat-form" id="chat-form"><input class="field" id="chat-input" maxlength="200" autocomplete="off" placeholder="Nachricht …" enterkeyhint="send"><button class="btn btn-primary btn-sm" type="submit">Senden</button></form>
+  <form class="chat-form" id="chat-form"><input class="field" id="chat-input" maxlength="200" autocomplete="off" placeholder="Nachricht …" enterkeyhint="send"><button class="btn btn-primary btn-sm" id="chat-send" type="submit">Senden</button></form>
 </div>
 <div id="toast" class="toast" role="status"></div>
 <div id="netbar" class="netbar hidden" role="status">Verbindung weg – verbinde neu …</div>
@@ -2174,6 +2175,11 @@ function onHostMsg(msg){
       onState(guestView(msg.s));
       return;
     case 'chat': receiveChat(msg.m); return;
+    case 'chatwait': // der Host hat eine Nachricht nicht durchgelassen: zu schnell geschrieben
+      chatBlockedUntil = Date.now() + clamp(+msg.ms || 0, 0, CHAT_WIN);
+      toast(`⏳ Zu schnell – wart no ${Math.ceil((+msg.ms || 0) / 1000)} s`, 'bad', 2200);
+      renderChatWait();
+      return;
     case 'chatlog': if (Array.isArray(msg.list)){ app.chat = msg.list.slice(-120); if (ui.chatOpen) renderChat(); } return;
     case 'full': net.close(); removeKey(KEY.join); goHome(); showModal({icon: '🚫', title: 'Kein Platz mehr', body: '<p>Das Spiel ist voll oder schon vorbei.</p>'}); return;
     case 'kick': net.close(); removeKey(KEY.join); app.mode = null; goHome(); showModal({icon: '👋', title: 'Rausgeworfen', body: '<p>Der Host hat dich aus der Runde genommen.</p>'}); return;
@@ -2490,28 +2496,17 @@ $('#acts').addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled || !app.S) return;
   const k = b.dataset.act;
-  if (k === 'call') return askCall();
+  if (k === 'call') return callNow();
   if (k === 'keep' || k === 'away') return pickDone({type: 'dealer', keep: k === 'keep'});
   pickDone({type: k});
 });
-// Vor dem Ansagen kurz nachfragen: ein falscher Alarm kostet einen Kronkorken
-async function askCall(){
+// „Hosn obe!“ wirkt sofort, ohne Nachfrage – sonst ist der Nächste schneller. Ein falscher Alarm kostet einen Kronkorken.
+function callNow(){
   const S = app.S, v = S ? callerIdx(S) : -1;
-  if (v < 0 || ui.menuOpen) return;
+  if (v < 0) return;
   const p = S.players[v];
-  ui.menuOpen = true; // solange die Nachfrage offen ist, legt sich nichts anderes darüber (wie beim Menü)
-  const go = await showModal({tag: 'call', icon: '👖', title: 'Hosn obe?',
-    body: `<p>Deine Karten kommen offen auf den Tisch.</p><p class="small">Hast du a <b>Hosn</b> oder a <b>Feuer</b>, ist die Runde sofort aus. ` +
-      `Wenn nicht, ${p.caps ? 'verlierst du einen Kronkorken' : 'gehst du unter 🫧'}.</p>`,
-    buttons: [{label: '👖 Hosn obe!', value: true}, {label: 'Doch nicht', value: false, cls: 'btn-ghost'}]});
-  ui.menuOpen = false;
-  if (go){
-    // inzwischen neue Karten oder die Runde schon aus? Dann gilt das Ansagen nicht mehr
-    const N = app.S, q = N && N.id === S.id ? N.players.find(x => x.id === p.id) : null;
-    if (q && q.hv === p.hv && (N.phase === 'dealer' || N.phase === 'turn')) dispatch({type: 'call', id: p.id, hv: p.hv});
-    else toast('Zu spät – die Runde ist schon weiter', 'bad', 1800);
-  }
-  if (app.S && currentScreen === 'game') syncModal(app.S);
+  buzz(30);
+  dispatch({type: 'call', id: p.id, hv: p.hv});
 }
 
 function effects(S, P){
@@ -2714,18 +2709,56 @@ function chatName(id){
   const p = list.find(x => x.id === id);
   return p ? p.name : 'Gast';
 }
+// Chat-Bremse: nach jeder Nachricht 3 s Pause und höchstens 5 Nachrichten in 30 s.
+// Das eigene Handy zeigt die Wartezeit an; der Host prüft bei den Gästen nochmal nach – ein bisserl
+// großzügiger, weil Nachrichten übers Netz unterschiedlich schnell ankommen.
+const CHAT_GAP = 3000, CHAT_MAX = 5, CHAT_WIN = 30000;
+function chatWait(times, now, gap = CHAT_GAP, win = CHAT_WIN){
+  const t = times.filter(x => now - x < win);
+  let w = t.length ? t[t.length - 1] + gap - now : 0;
+  if (t.length >= CHAT_MAX) w = Math.max(w, t[t.length - CHAT_MAX] + win - now);
+  return Math.max(0, w);
+}
+const chatSent = [];          // wann ich selber geschrieben hab
+let chatBlockedUntil = 0;     // vom Host gemeldet: zu schnell
+const myChatWait = () => Math.max(chatWait(chatSent, Date.now()), chatBlockedUntil - Date.now(), 0);
+const chatByHost = new Map(); // beim Host: wer wann geschrieben hat
 function hostChat(from, text){
   text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (!text || net.role !== 'host') return;
-  const m = {id: uid(8), from, name: chatName(from), text, ts: Date.now()};
+  const now = Date.now(), times = chatByHost.get(from) || [];
+  if (from !== app.me){
+    const w = chatWait(times, now, CHAT_GAP - 1500, CHAT_WIN - 3000);
+    if (w > 0){ net.send(from, {t: 'chatwait', ms: w}); return; }
+  }
+  times.push(now);
+  if (times.length > 20) times.shift();
+  chatByHost.set(from, times);
+  const m = {id: uid(8), from, name: chatName(from), text, ts: now};
   net.broadcast({t: 'chat', m});
   receiveChat(m);
 }
+// gibt zurück, ob die Nachricht rausging (sonst bleibt der Text im Eingabefeld)
 function sendChat(text){
   text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-  if (!text) return;
+  if (!text) return false;
+  if (myChatWait() > 0){ renderChatWait(); return false; }
   if (net.role === 'host') hostChat(app.me, text);
-  else if (net.role === 'guest' && !net.sendHost({t: 'chat', text})) toast('Keine Verbindung …', 'bad');
+  else if (net.role === 'guest' && !net.sendHost({t: 'chat', text})){ toast('Keine Verbindung …', 'bad'); return false; }
+  else if (net.role !== 'host' && net.role !== 'guest') return false;
+  chatSent.push(Date.now());
+  if (chatSent.length > 20) chatSent.shift();
+  renderChatWait();
+  return true;
+}
+// Senden-Knopf zeigt die Wartezeit, die Schnell-Knöpfe sind solange gesperrt
+function renderChatWait(){
+  clearTimeout(ui.chatWaitTimer);
+  const w = myChatWait(), btn = $('#chat-send');
+  btn.disabled = w > 0;
+  btn.textContent = w > 0 ? `⏳ ${Math.ceil(w / 1000)} s` : 'Senden';
+  $$('#chat-quick button').forEach(b => { b.disabled = w > 0; });
+  if (w > 0) ui.chatWaitTimer = setTimeout(renderChatWait, (w % 1000) || 1000);
 }
 // Spielverlauf: läuft beim Host bzw. auf dem einen Gerät und geht an alle
 function gameLog(text){
@@ -2765,6 +2798,7 @@ function openChat(){
   $('#chat-form').classList.toggle('hidden', !write);
   $('#chat').classList.remove('hidden');
   renderChat();
+  renderChatWait();
 }
 function hideChat(){ ui.chatOpen = false; $('#chat').classList.add('hidden'); }
 function closeChat(){
@@ -2775,8 +2809,8 @@ function closeChat(){
 document.addEventListener('click', e => { if (e.target.closest('[data-open-chat]')) openChat(); });
 $('#chat-close').onclick = closeChat;
 $('#chat-turn').onclick = closeChat;
-$('#chat-quick').onclick = e => { const b = e.target.closest('button'); if (b) sendChat(b.textContent); };
-$('#chat-form').onsubmit = e => { e.preventDefault(); const i = $('#chat-input'); sendChat(i.value); i.value = ''; };
+$('#chat-quick').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) sendChat(b.textContent); };
+$('#chat-form').onsubmit = e => { e.preventDefault(); const i = $('#chat-input'); if (sendChat(i.value)) i.value = ''; };
 
 /* ================= Einladen (auch während des Spiels) ================= */
 function renderQR(el, url){
